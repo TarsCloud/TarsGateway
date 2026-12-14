@@ -42,3 +42,5 @@ TarsGateway 系统是基于 tars 框架开发的一套通用 api 网关, 它有�
 ## 网关功能说明
 
 实际的网关服务的功能和配置(GatewayServer), [请参考说明文档](./doc/Gateway.md)
+
+[WebSocket 透明代理配置](./doc/WebSocketProxy.md)涵盖同端口启用、管理平台路由、路径改写与负载均衡。

@@ -1,4 +1,5 @@
 #include "ProxyImp.h"
+#include "wsproxy/WsProxy.h"
 #include "servant/Application.h"
 #include "servant/TarsLogger.h"
 #include "tup/tup.h"
@@ -60,10 +61,18 @@ int ProxyImp::doRequest(tars::TarsCurrentPtr current, vector<char> &response)
         stParam->iEptType = 0;
         stParam->iZipType = 0;
 
-        stParam->httpRequest.decode(&request[0], request.size());
-
-        TLOG_DEBUG("method:" << stParam->httpRequest.getMethod() << "\r\n"
-                  << stParam->httpRequest.genHeader() << endl);
+        if (ws::isHandshake(request))
+        {
+            current->setResponse(false);
+            stParam->proxyType = EPT_HTTP_PROXY;
+            stParam->httpKeepAlive = false;
+            if (!ws::prepare(stParam)) return -1;
+        }
+        else
+        {
+            stParam->httpRequest.decode(request.data(), request.size());
+            TLOG_DEBUG("method:" << stParam->httpRequest.getMethod() << endl);
+        }
 
         string sRemoteIp;
 
@@ -80,7 +89,7 @@ int ProxyImp::doRequest(tars::TarsCurrentPtr current, vector<char> &response)
 
         TLOG_DEBUG("sRemoteIp:" << sRemoteIp << endl);
 
-        if (stParam->httpRequest.checkHeader("Connection", "keep-alive"))
+        if (!stParam->wsId && stParam->httpRequest.checkHeader("Connection", "keep-alive"))
         {
             stParam->httpKeepAlive = true;
         }
@@ -89,7 +98,7 @@ int ProxyImp::doRequest(tars::TarsCurrentPtr current, vector<char> &response)
             stParam->httpKeepAlive = false;
         }
 
-        stParam->proxyType = parseReqType(stParam->httpRequest.getRequestUrl(), stParam->httpRequest.getURL().getDomain());
+        stParam->proxyType = stParam->wsId ? EPT_HTTP_PROXY : parseReqType(stParam->httpRequest.getRequestUrl(), stParam->httpRequest.getURL().getDomain());
 
         if (STATIONMNG->isInBlackList("", sRemoteIp))
         {

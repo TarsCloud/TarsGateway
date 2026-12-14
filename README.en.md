@@ -23,3 +23,5 @@ Please use the same database. Note: database `db_base` and related tables will b
 ## Gateway function description
 
 Functions and configuration of the actual gateway service (gatewayserver), [please refer to the documentation](./doc/Gateway.en.md)
+
+See [WebSocket proxy setup](./doc/Gateway.en.md#websocket-proxy) for shared-port routing, path rewriting and load balancing.

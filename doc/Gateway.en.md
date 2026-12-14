@@ -4,6 +4,37 @@
 
 TarsGateway is a general API gateway based on the TARS development framework, supporting the HTTP protocol for requests and tars-tup&tars-tars protocol, tars-json protocol, and HTTP protocol for the backend. In addition to protocol forwarding, it also supports flow control, black and white lists and other functions. For more information, please refer to [TarsDocs](http://doc.tarsyun.com)
 
+## WebSocket proxy
+
+GatewayServer can accept HTTP and WebSocket connections on the same ProxyObj port. The feature is disabled by default. Add the following sections under `<main>` in GatewayServer.conf and restart GatewayServer. If `<http_router>` already exists, add only the `<chat>` entry to it.
+
+```xml
+<websocket>
+    enable = 1
+</websocket>
+<http_router>
+    <chat>
+        server_name = api.example.com
+        location = /ws/
+        proxy_pass = http://127.0.0.1:9001/chat/
+    </chat>
+</http_router>
+```
+
+Clients connect to `ws://api.example.com:8002/ws/room?id=7` using the actual ProxyObj port. Use `http://` in the configuration file. The gateway forwards the HTTP/1.1 upgrade request and starts tunneling bytes after the backend returns a valid 101 response. For WSS, terminate TLS in front of the gateway. The upstream connection uses plain TCP.
+
+| File setting for `proxy_pass` | Route form path | Upstream request target |
+| --- | --- | --- |
+| `http://127.0.0.1:9001` | Leave empty | `/ws/room?id=7` |
+| `http://127.0.0.1:9001/` | `/` | `/room?id=7` |
+| `http://127.0.0.1:9001/chat/` | `/chat/` | `/chat/room?id=7` |
+
+Alternatively, configure an HTTP site in GatewayWebServer. Choose `ip:port` and enter the address and path separately. The form adds `http://` automatically. To balance connections across several nodes, create an upstream group, select `upstream` in the route form and choose the group. The equivalent file setting is `proxy_pass = http://chat_backend/chat/` for a group named `chat_backend`.
+
+Run `loadHttp` on each gateway instance after changing routes or upstreams. Each connection stays on its selected backend until it closes. Clients must reconnect after a disconnect. Restart GatewayServer to change the WebSocket settings.
+
+See the [integration test instructions](../test/WebSocket/README.md) and [connection limits in Chinese](./WebSocketProxy.md).
+
 # Versions Supported
 
 - TarsCpp: >= v2.4.5

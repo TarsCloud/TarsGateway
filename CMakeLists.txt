@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 2.8)
 project(proxy-server)
 
 option(TARS_MYSQL "option for mysql" ON)
-option(TARS_SSL "option for ssl" OFF)
+# Use the SSL link setting supplied by the installed tars-tools.cmake.
 option(TARS_HTTP2 "option for http2" OFF)
 option(TARS_GPREF "option for gpref" OFF)
 

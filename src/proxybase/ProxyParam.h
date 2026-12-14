@@ -26,6 +26,7 @@ enum E_HTTP_RESLUT
 
 struct HandleParam
 {
+    uint64_t                  wsId = 0;
     tars::TarsCurrentPtr       current;
     vector<char>		     buffer;
 //    const char *             buffer;

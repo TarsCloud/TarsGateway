@@ -81,6 +81,23 @@ HTTP协议转发配置流程：新增站点-增加转发路由规则-配置流�
 
 新增站点配置，通过执行自定义命令：loadHttp 使配置生效。
 
+## WebSocket 代理配置
+
+先在 GatewayServer.conf 的 `<main>` 下将 `<websocket>` 中的 `enable` 设为 `1`，重启 GatewayServer。管理平台沿用上面的 HTTP 站点和路由表单。
+
+1. 新建或选择 HTTP 站点。在路由中将服务名填为 `api.example.com`，路径规则填为 `/ws/`。
+2. 在 ProxyPass 中按下表选择一种模式。地址和路径分开填写，保存时页面自动添加 `http://`。
+3. 保存后在各 GatewayServer 实例执行 `loadHttp`，用新连接测试。已有 WebSocket 会话保持原节点。
+
+| 场景 | ProxyPass 模式 | 地址或名称 | 后端路径 |
+| --- | --- | --- | --- |
+| 单节点 | `ip:port` | `192.168.1.100:9000` | `/chat/` |
+| 多节点 | `upstream` | 选择已配置的 `chat_backend` | `/chat/` |
+
+两种配置都会将 `/ws/room?id=7` 转发到 `/chat/room?id=7`。如需保留 `/ws/`，请清空后端路径栏。重新编辑时请核对该栏，页面可能会将空路径回填为 `/`，或只回填路径的第一段。
+
+详见 [WebSocket 路径改写和连接限制](./WebSocketProxy.md)。
+
 ## 其他配置
 ### 【流控配置】
 该站点在指定时间窗口内（单位为秒）最多能够访问的请求次数，如果最大流量配置为0表示不限流量。

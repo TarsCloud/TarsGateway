@@ -1,4 +1,5 @@
 #include "HttpBase.h"
+#include "wsproxy/WsProxy.h"
 #include "proxybase/FlowControlManager.h"
 #include "HttpCallBack.h"
 #include "HttpRouter.h"
@@ -98,6 +99,11 @@ int HttpBase::handleHttpRequest(shared_ptr<HandleParam> stParam, shared_ptr<Acce
         }
     }
 
+    if (stParam->wsId)
+    {
+        ws::connect(stParam, aLog, proxy, rr.path);
+        return 0;
+    }
     stParam->httpRequest.setPath(rr.path.c_str());
     stParam->httpRequest.setHeader("REMOTE_IP", stParam->sIP);
     TC_HttpAsync::RequestCallbackPtr cb = new AsyncHttpCallback(reqUrl, stParam->current, proxy, aLog, stParam->httpKeepAlive);

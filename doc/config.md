@@ -2,6 +2,8 @@
 [返回](./Gateway.md)
 # 服务配置说明
 
+WebSocket 默认关闭。将 `<main>` 下 `<websocket>` 的 `enable` 改为 `1` 并重启 GatewayServer。转发地址沿用 HTTP 路由，详见 [WebSocket 配置与路径改写](./WebSocketProxy.md)。
+
 ```
     <main>
         #传到后面taf服务的http头, 多个头以,分隔，在后端taf服务，通过 current->getContext()["X-GUID"] 获取。
@@ -112,6 +114,16 @@
             inactive=2|6
             timeout=1|3
         </http_retcode>
+
+        # WebSocket 复用 http_router，升级后双向透传。超时单位为毫秒，idle_timeout 为秒。
+        <websocket>
+            enable = 0
+            connect_timeout = 3000
+            handshake_timeout = 5000
+            idle_timeout = 300
+            max_connections = 10000
+            max_send_buffer = 1048576
+        </websocket>
 
         #http_router 为http协议转发配置，这里主要方便自动测试用， 在实际使用过程中， 建议在taf-web 的网关配置页面进行配置！
         <http_router>

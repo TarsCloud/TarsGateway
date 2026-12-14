@@ -2,6 +2,7 @@
 #include "FlowControlImp.h"
 #include "proxybase/FlowControlManager.h"
 #include "ProxyImp.h"
+#include "wsproxy/WsProxy.h"
 #include "httpproxy/StationManager.h"
 #include "tupproxy/TupBase.h"
 #include "tupproxy/TupProxyManager.h"
@@ -112,7 +113,6 @@ void GatewayServer::initialize()
 {
     addServant<ProxyImp>(ServerConfig::Application + "." + ServerConfig::ServerName + ".ProxyObj");
     //addServantProtocol(ServerConfig::Application + "." + ServerConfig::ServerName + ".TupProxyObj", &TupProtocol::parseHttp);
-    addServantProtocol(ServerConfig::Application + "." + ServerConfig::ServerName + ".ProxyObj", &tars::TC_NetWorkBuffer::parseHttp);
 
     addConfig(ServerConfig::ServerName + ".conf");
     TC_Config conf;
@@ -123,6 +123,10 @@ void GatewayServer::initialize()
     }
 
     conf.parseFile(_tupProxyConf);
+    const bool websocket = conf.get("/main/websocket<enable>", "0") == "1";
+    if (websocket) ws::start(conf);
+    addServantProtocol(ServerConfig::Application + "." + ServerConfig::ServerName + ".ProxyObj",
+                       websocket ? &ws::parse : &TC_NetWorkBuffer::parseHttp);
 
     //默认是5M
     _rspSizeLimit = TC_Common::strto<unsigned int>(conf.get("/main/base<rspsize>", "5242880"));
@@ -256,6 +260,7 @@ void GatewayServer::setRspHeaders(int proto, const string& ss, TC_HttpResponse& 
 /////////////////////////////////////////////////////////////////
 void GatewayServer::destroyApp()
 {
+    ws::stop();
     // if(TupProxyManager::getInstance()->isAlive())
     // {
     //     TupProxyManager::getInstance()->terminate();
